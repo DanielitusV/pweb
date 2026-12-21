@@ -1,7 +1,6 @@
 const apiBaseUrl = window.location.hostname === "localhost"
     ? "http://localhost:5000"
     : window.API_BASE_URL;
-const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem("access_token") || ""}` });
 
 const BACK_IMAGE = "../assets/icons/back-card.png";
 document.addEventListener("DOMContentLoaded", async () => {
@@ -26,7 +25,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
         const res = await fetch(`${apiBaseUrl}/preguntas/ver/${id}`, {
             method: "GET",
-            headers: { "Content-Type": "application/json", ...authHeaders() }
+            headers: { "Content-Type": "application/json" }
         });
         if (!res.ok) throw new Error('Error al obtener la pregunta');
         const p = await res.json();

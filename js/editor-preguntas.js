@@ -4,7 +4,6 @@ const API_KEY_IMGBB = "4c5c9937ecf5372e5aa92076c7147fa7";
 const apiBaseUrl = window.location.hostname === "localhost"
     ? "http://localhost:5000"
     : window.API_BASE_URL;
-const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem("access_token") || ""}` });
 
 function fileToBase64(file) {
     return new Promise((resolve, reject) => {
@@ -106,9 +105,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (preguntaId) {
         try {
-            const res = await fetch(`${apiBaseUrl}/preguntas/ver/${preguntaId}`, {
-                headers: authHeaders()
-            });
+            const res = await fetch(`${apiBaseUrl}/preguntas/ver/${preguntaId}`);
             if (!res.ok) throw new Error("No se pudo cargar la pregunta");
             const data = await res.json();
             preguntaExistente = data;
@@ -169,7 +166,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const res = await fetch(endpoint, {
                 method,
-                headers: { "Content-Type": "application/json", ...authHeaders() },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(pregunta)
             });
 

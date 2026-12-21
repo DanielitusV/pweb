@@ -1,7 +1,6 @@
 const apiBaseUrl = window.location.hostname === "localhost"
     ? "http://localhost:5000"
     :  window.API_BASE_URL;
-const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem("access_token") || ""}` });
 
 document.addEventListener('DOMContentLoaded', () => {
     const usuario = JSON.parse(localStorage.getItem('usuario'));
@@ -32,9 +31,7 @@ document.addEventListener('DOMContentLoaded', async() => {
     }
 
     try {
-        const res = await fetch(`${apiBaseUrl}/preguntas/${usuario._id}`, {
-            headers: authHeaders()
-        });
+        const res = await fetch(`${apiBaseUrl}/preguntas/${usuario._id}`);
         const preguntas = await res.json();
 
         if (!Array.isArray(preguntas) || preguntas.length === 0) {
@@ -114,8 +111,7 @@ function eliminarPregunta(id) {
     if (!confirm('¿Estás seguro de que deseas eliminar esta pregunta?')) return;
 
     fetch(`${apiBaseUrl}/preguntas/del/${id}`, {
-        method: 'DELETE',
-        headers: authHeaders()
+        method: 'DELETE'
     })
     .then(async res => {
         const data = await res.json();

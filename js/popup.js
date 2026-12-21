@@ -121,43 +121,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
 
         if (res.ok) {
-            // Una cuenta antigua recibe un token limitado para configurar su primera contraseña.
+            // Caso especial, usuario antiguo sin contraseña
             if (data.debe_actualizar_password) {
                 errorNombre.classList.add('activo');
                 errorNombre.textContent = '¡Este usuario no tiene contraseña! Ingresa una nueva para actualizarla.';
-                localStorage.setItem("usuario", JSON.stringify(data.usuario));
-                localStorage.setItem("access_token", data.access_token);
-
-                const cambio = await fetch(`${apiBaseUrl}/usuarios/cambiar_password`, {
+                await fetch(`${apiBaseUrl}/usuarios/cambiar_password`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${data.access_token}`
-                    },
+                    headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
                         usuario_id: data.usuario_id,
                         password
                     })
                 });
-                const resultadoCambio = await cambio.json();
-                if (!cambio.ok) {
-                    errorNombre.textContent = resultadoCambio.error || 'No se pudo actualizar la contraseña.';
-                    return;
-                }
-                localStorage.setItem("usuario", JSON.stringify(resultadoCambio.usuario));
-                localStorage.setItem("access_token", resultadoCambio.access_token);
-                window.location.href = 'views/professor.html';
-                return;
-            }
-
-            if (!data.access_token) {
-                errorNombre.classList.add('activo');
-                errorNombre.textContent = 'El servidor no entregó un token de acceso.';
+                window.location.reload();
                 return;
             }
 
             localStorage.setItem("usuario", JSON.stringify(data.usuario));
-            localStorage.setItem("access_token", data.access_token);
             window.location.href = 'views/professor.html';
         } else {
             errorNombre.classList.add('activo');

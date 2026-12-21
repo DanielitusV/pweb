@@ -48,7 +48,7 @@ source interaquiz-venv/bin/activate
 Recomendable actualizar pip y luego instalar los paquetes requeridos:
 ```bash
 python3 -m pip install --upgrade pip
-pip install -r requirements.txt
+pip install flask flask_cors pymongo python-dotenv bcrypt
 ```
 
 &nbsp;
@@ -91,13 +91,7 @@ pip install -r requirements.txt
     ```
     - Agrega la siguiente línea (ajustar con los datos reales):
     ```bash
-    MONGO_URI=mongodb+srv://<usuario>:<contraseña>@<idcluster>.mongodb.net/InteraquizDB?retryWrites=true&w=majority
-    AUTH_TOKEN_SECRET=<secreto-aleatorio-de-al-menos-32-caracteres>
-    AUTH_TOKEN_TTL_SECONDS=3600
-    ```
-    - Genera un valor para `AUTH_TOKEN_SECRET`:
-    ```bash
-    python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+    MONGO_URI=mongodb+srv://<usuario>:<contraseña>@<idcluster>.mongodb.net/<nombre-base-de-datos>?retryWrites=true&w=majority
     ```
 
 6. #### Importar Datos de Ejemplo:
@@ -140,7 +134,7 @@ python server.py
         ```
         - **Mac**:
         ```bash
-        brew install ngrok
+        brow install ngrok
         ```
         - **Windows**:
         ```bash
@@ -150,16 +144,21 @@ python server.py
     3. #### Configurar token de Ngrok
         Utilizar el siguiente comando para modificar el archivo de configuración por defecto de Ngrok:
         ```bash
-        ngrok config add-authtoken <token-generado-por-ngrok>
+        ngrok config add-autoken <token-generado-por-ngrok>
         ```
 
     4. ##### Exponer el puerto del servidor
-        - (Recomendable) Reclamar un dominio estático en el panel de Ngrok.
-        - En una terminal, con el servidor activo, ejecutar:
+        - (Recomendable) En la misma página donde se consigue el token de ngrok, seleccionar la opción de **Dominio estático** y *reclamar* dicho dominio
+        - Se creará un link similar al del ejemplo
         ```bash
-        ngrok http --url=<dominio-generado>.ngrok-free.app 5000
+        ngrok http --url=<url-generado-por-ngrok>.ngrok-free.app <puerto>
         ```
-        - Usa la URL HTTPS que muestre Ngrok para abrir el sitio.
+        Donde **puerto** debe ser `5000` (ya que ahí se encuentra levantado server.py) 
+        - Abrir una segunda terminal en la misma carpeta y con el venv activo, ejecutar:
+        ```bash
+        ngrok http --url=<url-de-ngrok> 5000 
+        ```
+        En la consola se mostrará la IP pública con la cual se puede ingresar a través de internet (no solo red local).
         - Ejemplo en consola:
         ```bash
         Forwarding : https://<url-ngrok>.ngrok-free.app
@@ -168,34 +167,29 @@ python server.py
         ### Nota:
         Saldrá una advertencia de seguridad (por ser la versión gratuita). Haz clic en "Visit Site" para continuar.
 
-    5. ##### URL de la API
-        `js/init-ngrok.js` configura la API con el origen de la página. Al abrir la URL de Ngrok, las peticiones usan automáticamente ese mismo origen.
+    5. ##### Modificar archivo /js/app.js
+        Para finalizar es necesario crear un archivo que no se subirá al repositorio que contiene el link de ngrok, de modo que las llamadas al backend se hagan a través de ese link, caso contrario la aplicación fallará si se utiliza con la dirección ip pública.
 
-    Finalmente, la aplicación quedará accesible mediante la URL HTTPS de Ngrok.
+        El archivo debe ubicarse en `/js`:
+        ```bash
+        nano js/init-ngrok.js
+        ```
+        Y debe contener solo está línea
+        ```bash
+        window.API_BASE_URL = "https://<colocar-link-ngrok-aqui>.ngrok-free.app";
+        ```
+
+        Luego este archivo debe se señalado en un .gitignore para evitar subir la credencial por error:
+        ```bash
+        # En .gitignore
+        /js/init-ngrok.js
+        ```
+
+        Se debe colocar el link de ngrok generado en el espacio marcado sin los caracteres '<' y '>'.
+
+    Finalmente, con este último paso se podrá ingresar a la aplicación a través de internet.
 
 &nbsp;
-
-# Deploy local con Docker en Linux
-
-Requisitos: Docker Engine y Docker Compose.
-
-1. Desde la raíz del proyecto, copia y configura el archivo de entorno:
-```bash
-cp .env.example .env
-```
-Completa `MONGO_URI` y genera `AUTH_TOKEN_SECRET` con:
-```bash
-python3 -c "import secrets; print(secrets.token_urlsafe(48))"
-```
-
-2. Construye e inicia el contenedor:
-```bash
-docker compose up --build -d
-```
-
-3. Abre `http://localhost:5000`. Revisa el servidor con `docker compose logs -f` y detenlo con `docker compose down`.
-
-MongoDB Atlas sigue alojando los datos. Autoriza en Atlas la conexión saliente del servidor Docker.
 
 # Recomendaciones
 - No subir el archivo `.env` al repositorio

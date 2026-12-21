@@ -29,3 +29,5 @@ node_modules/
 # Otros
 *.sqlite3
 
+# Js privados
+/js/init-ngrok.js
